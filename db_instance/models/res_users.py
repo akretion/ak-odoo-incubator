@@ -28,6 +28,8 @@ class ResUsers(models.Model):
             {
                 "login": master_user.login,
                 "name": master_user.name,
+                "email": master_user.email,
+                "country_id": self.env.company.country_id.id,
                 "groups_id": [
                     Command.set(self._get_master_user_instance_default_groups().ids)
                 ],
@@ -40,8 +42,16 @@ class ResUsers(models.Model):
             raise AccessDenied(self.env._("Connection to master instance is blocked."))
         user = self._get_instance_user_from_master(master_user)
         if user:
+            user._update_instance_user_from_master(master_user)
             return user
         return self._create_instance_user_from_master(master_user)
+
+    def _update_instance_user_from_master(self, master_user):
+        self.ensure_one()
+        if master_user.email and master_user.email != self.email:
+            self.email = master_user.email
+        if not self.country_id:
+            self.country_id = self.env.company.country_id
 
     def _get_instance_db_jwt_token(self):
         if self.env.company.block_master_connection:
