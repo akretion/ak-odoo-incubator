@@ -17,7 +17,15 @@
                         type="object"
                         string="Deploy"
                         class="btn-primary"
-                        invisible="state != 'draft'"
+                        invisible="state != 'draft' or deploying"
+                    />
+                    <button
+                        name="action_deploy"
+                        type="object"
+                        string="Deployment in progress…"
+                        class="btn-primary"
+                        disabled="1"
+                        invisible="state != 'draft' or not deploying"
                     />
                     <button
                         name="action_archive"
@@ -57,6 +65,7 @@
                         display="always"
                     />
 
+                    <field name="deploying" invisible="1" />
                     <field name="state" widget="statusbar" />
                 </header>
                 <sheet>
