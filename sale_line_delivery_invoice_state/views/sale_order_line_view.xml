@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="view_order_line_tree_delivery_invoice" model="ir.ui.view">
+        <field name="name">sale.order.line.tree.delivery.invoice</field>
+        <field name="model">sale.order.line</field>
+        <field name="arch" type="xml">
+            <tree
+                string="Delivery / Invoicing Discrepancies"
+                create="false"
+                edit="false"
+                delete="false"
+            >
+                <header>
+                    <button
+                        name="action_force_delivery_from_discrepancy"
+                        type="object"
+                        string="Force Delivery"
+                        confirm="Force the delivery status of the selected orders?"
+                    />
+                    <button
+                        name="action_force_invoice_from_discrepancy"
+                        type="object"
+                        string="Force Invoicing"
+                        confirm="Force the invoicing status of the selected orders?"
+                    />
+                </header>
+                <field name="order_id" string="Order" />
+                <field name="order_partner_id" string="Customer" optional="show" />
+                <field name="delivery_invoice_order_date" optional="show" />
+                <field name="product_id" optional="show" />
+                <field name="name" optional="hide" />
+                <field name="product_uom_qty" string="Ordered" optional="show" />
+                <field name="qty_delivered" string="Delivered" optional="show" />
+                <field name="qty_invoiced" string="Invoiced" optional="show" />
+                <field name="delivery_invoice_state" optional="show" />
+                <field name="salesman_id" optional="show" />
+                <field
+                    name="company_id"
+                    groups="base.group_multi_company"
+                    optional="show"
+                />
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_order_line_search_delivery_invoice" model="ir.ui.view">
+        <field name="name">sale.order.line.search.delivery.invoice</field>
+        <field name="model">sale.order.line</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <search>
+
+                <filter
+                    name="delivery_invoice_diff"
+                    string="Orders with Discrepancies"
+                    domain="[('delivery_invoice_state', 'in', ['delivered_not_invoiced', 'invoiced_not_delivered'])]"
+                />
+
+                <separator />
+
+                <filter
+                    name="last_month"
+                    string="Last Month"
+                    domain="[
+                        ('order_id.date_order', '&gt;=', (context_today() - relativedelta(months=1)).strftime('%Y-%m-%d')),
+                        ('order_id.date_order', '&lt;=', context_today().strftime('%Y-%m-%d'))
+                    ]"
+                />
+
+                <filter
+                    name="last_3_months"
+                    string="Last 3 Months"
+                    domain="[('order_id.date_order', '&gt;=', (context_today() - relativedelta(months=3)).strftime('%Y-%m-%d'))]"
+                />
+
+                <filter
+                    name="last_6_months"
+                    string="Last 6 Months"
+                    domain="[('order_id.date_order', '&gt;=', (context_today() - relativedelta(months=6)).strftime('%Y-%m-%d'))]"
+                />
+
+                <filter
+                    name="last_year"
+                    string="Last Year"
+                    domain="[('order_id.date_order', '&gt;=', (context_today() - relativedelta(years=1)).strftime('%Y-%m-%d'))]"
+                />
+
+                <group expand="0" string="Group By">
+                    <filter
+                        name="group_delivery_invoice_state"
+                        string="Delivery / Invoicing Status"
+                        context="{'group_by': 'delivery_invoice_state'}"
+                    />
+
+                    <filter
+                        name="group_order"
+                        string="Order"
+                        context="{'group_by': 'order_id'}"
+                    />
+                </group>
+
+            </search>
+        </field>
+    </record>
+
+    <record
+        id="action_sale_order_line_delivery_invoice_diff"
+        model="ir.actions.act_window"
+    >
+        <field name="name">Delivery / Invoicing Discrepancies</field>
+        <field name="res_model">sale.order.line</field>
+        <field name="view_mode">tree</field>
+        <field name="view_id" ref="view_order_line_tree_delivery_invoice" />
+        <field name="search_view_id" ref="view_order_line_search_delivery_invoice" />
+        <field name="domain">[
+            ('order_id.force_delivery_state', '=', False),
+            ('order_id.force_invoiced', '=', False)
+        ]</field>
+        <field name="context">{
+            'search_default_delivery_invoice_diff': 1,
+            'search_default_group_delivery_invoice_state': 1,
+            'search_default_group_order': 1
+        }</field>
+    </record>
+
+    <menuitem
+        id="menu_sale_order_line_delivery_invoice"
+        parent="sale.menu_sale_report"
+        sequence="46"
+        action="action_sale_order_line_delivery_invoice_diff"
+        name="Delivery / Invoicing Discrepancies"
+    />
+
+</odoo>
