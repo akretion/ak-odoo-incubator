@@ -1,0 +1,91 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: purchase_line_receipt_invoice_state
+#: model_terms:ir.ui.view,arch_db:purchase_line_receipt_invoice_state.view_order_line_tree_receipt_invoice
+#: model:ir.actions.act_window,name:purchase_line_receipt_invoice_state.action_purchase_order_line_receipt_invoice_diff
+#: model:ir.ui.menu,name:purchase_line_receipt_invoice_state.menu_purchase_order_line_receipt_invoice
+msgid "Receipt / Invoicing Discrepancies"
+msgstr "Écarts réception / facturation"
+
+#. module: purchase_line_receipt_invoice_state
+#: model_terms:ir.ui.view,arch_db:purchase_line_receipt_invoice_state.view_order_line_search_receipt_invoice
+#: model:ir.model.fields.selection,name:purchase_line_receipt_invoice_state.selection__purchase_order_line__receipt_invoice_state__invoiced_not_received
+msgid "Invoiced but Not Received"
+msgstr "Facturé non réceptionné"
+
+#. module: purchase_line_receipt_invoice_state
+#: model_terms:ir.ui.view,arch_db:purchase_line_receipt_invoice_state.view_order_line_search_receipt_invoice
+#: model:ir.model.fields.selection,name:purchase_line_receipt_invoice_state.selection__purchase_order_line__receipt_invoice_state__received_not_invoiced
+msgid "Received but Not Invoiced"
+msgstr "Réceptionné non facturé"
+
+#. module: purchase_line_receipt_invoice_state
+#: model:ir.model.fields.selection,name:purchase_line_receipt_invoice_state.selection__purchase_order_line__receipt_invoice_state__balanced
+msgid "Balanced"
+msgstr "Équilibré"
+
+#. module: purchase_line_receipt_invoice_state
+#: model_terms:ir.ui.view,arch_db:purchase_line_receipt_invoice_state.view_order_line_search_receipt_invoice
+#: model:ir.model.fields,field_description:purchase_line_receipt_invoice_state.field_purchase_order_line__receipt_invoice_state
+msgid "Receipt / Invoicing Status"
+msgstr "État réception / facturation"
+
+#. module: purchase_line_receipt_invoice_state
+#: model:ir.model.fields,field_description:purchase_line_receipt_invoice_state.field_purchase_order_line__receipt_invoice_order_date
+msgid "Order Date"
+msgstr "Date de commande"
+
+#. module: purchase_line_receipt_invoice_state
+#: model_terms:ir.ui.view,arch_db:purchase_line_receipt_invoice_state.view_order_line_tree_receipt_invoice
+#: model_terms:ir.ui.view,arch_db:purchase_line_receipt_invoice_state.view_order_line_search_receipt_invoice
+msgid "Order"
+msgstr "Commande"
+
+#. module: purchase_line_receipt_invoice_state
+#: model_terms:ir.ui.view,arch_db:purchase_line_receipt_invoice_state.view_order_line_tree_receipt_invoice
+msgid "Vendor"
+msgstr "Fournisseur"
+
+#. module: purchase_line_receipt_invoice_state
+#: model_terms:ir.ui.view,arch_db:purchase_line_receipt_invoice_state.view_order_line_tree_receipt_invoice
+msgid "Ordered"
+msgstr "Commandé"
+
+#. module: purchase_line_receipt_invoice_state
+#: model_terms:ir.ui.view,arch_db:purchase_line_receipt_invoice_state.view_order_line_tree_receipt_invoice
+msgid "Received"
+msgstr "Reçu"
+
+#. module: purchase_line_receipt_invoice_state
+#: model_terms:ir.ui.view,arch_db:purchase_line_receipt_invoice_state.view_order_line_tree_receipt_invoice
+msgid "Invoiced"
+msgstr "Facturé"
+
+#. module: purchase_line_receipt_invoice_state
+#: model_terms:ir.ui.view,arch_db:purchase_line_receipt_invoice_state.view_order_line_search_receipt_invoice
+msgid "Group By"
+msgstr "Regrouper par"
+
+#. module: purchase_line_receipt_invoice_state
+#: model_terms:ir.ui.view,arch_db:purchase_line_receipt_invoice_state.view_order_line_search_receipt_invoice
+msgid "Last Month"
+msgstr "Dernier mois"
+
+#. module: purchase_line_receipt_invoice_state
+#: model_terms:ir.ui.view,arch_db:purchase_line_receipt_invoice_state.view_order_line_search_receipt_invoice
+msgid "Last 3 Months"
+msgstr "3 derniers mois"
+
+#. module: purchase_line_receipt_invoice_state
+#: model_terms:ir.ui.view,arch_db:purchase_line_receipt_invoice_state.view_order_line_search_receipt_invoice
+msgid "Last 6 Months"
+msgstr "6 derniers mois"
+
+#. module: purchase_line_receipt_invoice_state
+#: model_terms:ir.ui.view,arch_db:purchase_line_receipt_invoice_state.view_order_line_search_receipt_invoice
+msgid "Last Year"
+msgstr "Dernière année"
