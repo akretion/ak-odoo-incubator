@@ -31,10 +31,9 @@ class SaleOrderLine(models.Model):
     )
     def _compute_delivery_invoice_state(self):
         for line in self:
-            if line.product_id.type == "service":
+            if line.order_id.state not in ("sale", "done"):
                 line.delivery_invoice_state = False
-                continue
-            if (
+            elif (
                 line.qty_invoiced > line.qty_delivered
                 and not line.order_id.force_delivery_state
             ):

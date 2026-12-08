@@ -113,8 +113,7 @@
         <field name="view_id" ref="view_order_line_tree_delivery_invoice" />
         <field name="search_view_id" ref="view_order_line_search_delivery_invoice" />
         <field name="domain">[
-            ('order_id.force_delivery_state', '=', False),
-            ('order_id.force_invoiced', '=', False)
+            ('order_id.state', 'in', ('sale', 'done')),
         ]</field>
         <field name="context">{
             'search_default_delivery_invoice_diff': 1,
