@@ -8,16 +8,16 @@ from logging import getLogger
 from urllib.parse import urlparse
 
 from odoo import SUPERUSER_ID, api, fields, models
-from odoo.exceptions import AccessDenied, ValidationError
+from odoo.exceptions import AccessDenied, UserError, ValidationError
 from odoo.modules.registry import Registry
 from odoo.service.db import (
-    DatabaseExists,
     _create_empty_database,
     _initialize_db,
     exp_drop,
     exp_rename,
     list_dbs,
 )
+from odoo.sql_db import db_connect
 from odoo.tools import config
 
 _logger = getLogger(__name__)
@@ -63,6 +63,7 @@ class ResPartnerInstance(models.Model):
         compute="_compute_connection_allowed",
         readonly=True,
     )
+    deploying = fields.Boolean(compute="_compute_deploying")
 
     _sql_constraints = (
         ("subdomain_unique", "UNIQUE(subdomain)", "Subdomain must be unique"),
@@ -109,9 +110,15 @@ class ResPartnerInstance(models.Model):
     def archived_db_name(self):
         return f"_archived_{self.db_name}"
 
+    @property
+    def deploying_db_name(self):
+        return f"_deploying_{self.db_name}"
+
     @contextmanager
-    def instance_env(self, update_module=False):
-        registry = Registry.new(self.db_name, False, None, update_module=update_module)
+    def instance_env(self, update_module=False, db_name=None):
+        registry = Registry.new(
+            db_name or self.db_name, False, None, update_module=update_module
+        )
         with closing(registry.cursor()) as cr:
             env = api.Environment(cr, SUPERUSER_ID, {})
             try:
@@ -121,6 +128,19 @@ class ResPartnerInstance(models.Model):
                 raise
             else:
                 cr.commit()  # pylint: disable=invalid-commit
+
+    def _deploying_db_names(self):
+        with closing(db_connect("postgres").cursor()) as cr:
+            cr.execute(
+                "SELECT DISTINCT datname FROM pg_stat_activity WHERE datname = ANY(%s)",
+                ([instance.deploying_db_name for instance in self],),
+            )
+            return {row[0] for row in cr.fetchall()}
+
+    def _compute_deploying(self):
+        deploying_db_names = self._deploying_db_names()
+        for instance in self:
+            instance.deploying = instance.deploying_db_name in deploying_db_names
 
     def _compute_connection_allowed(self):
         for instance in self:
@@ -180,12 +200,13 @@ class ResPartnerInstance(models.Model):
             "vat": self.partner_id.vat,
         }
 
-    def _install_modules(self):
-        modules_to_install = (
-            config.get("partner_db_instance_modules") or "db_instance"
-        ).split(",")
+    def _list_modules_to_install(self):
+        return (config.get("partner_db_instance_modules") or "db_instance").split(",")
 
-        with self.instance_env() as env:
+    def _install_modules(self, db_name):
+        modules_to_install = self._list_modules_to_install()
+
+        with self.instance_env(db_name=db_name) as env:
             modules = env["ir.module.module"].search(
                 [("name", "in", modules_to_install)]
             )
@@ -196,8 +217,8 @@ class ResPartnerInstance(models.Model):
                 )
             modules.button_immediate_install()
 
-    def _setup_instance_company(self):
-        with self.instance_env() as env:
+    def _setup_instance_company(self, db_name):
+        with self.instance_env(db_name=db_name) as env:
             company = env["res.company"].browse(1)
             company.write(self._prepare_instance_company_vals())
 
@@ -212,15 +233,39 @@ class ResPartnerInstance(models.Model):
         login = f"admin_{self.db_name}"
 
         db_name = self.db_name
-        try:
-            _create_empty_database(db_name)
-        except DatabaseExists:
+        if db_name in list_dbs(True):
             _logger.warning(f"Database {db_name} already exists")
             return
 
+        if self._deploying_db_names():
+            raise UserError(
+                self.env._("Deployment of database %s is in progress", db_name)
+            )
+
+        deploying_db_name = self.deploying_db_name
+        if deploying_db_name in list_dbs(True):
+            _logger.warning(
+                f"Dropping unfinished deployment database {deploying_db_name}"
+            )
+            db_drop(deploying_db_name)
+
+        _create_empty_database(deploying_db_name)
+        try:
+            self._setup_deploying_database(
+                deploying_db_name, login, instance_admin_password
+            )
+        except Exception:
+            db_drop(deploying_db_name)
+            raise
+
+        db_rename(deploying_db_name, db_name)
+
+    def _setup_deploying_database(
+        self, deploying_db_name, login, instance_admin_password
+    ):
         _initialize_db(
             None,
-            db_name,
+            deploying_db_name,
             False,
             self.partner_id.lang or self.env.company.lang,
             instance_admin_password,
@@ -230,9 +275,9 @@ class ResPartnerInstance(models.Model):
             else self.env.company.country_id.code,
         )
 
-        self._setup_instance_company()
+        self._setup_instance_company(deploying_db_name)
 
-        self._install_modules()
+        self._install_modules(deploying_db_name)
 
     def action_deploy(self):
         for record in self:
