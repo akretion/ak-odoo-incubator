@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="view_order_line_tree_receipt_invoice" model="ir.ui.view">
+        <field name="name">purchase.order.line.tree.receipt.invoice</field>
+        <field name="model">purchase.order.line</field>
+        <field name="arch" type="xml">
+            <tree
+                string="Receipt / Invoicing Discrepancies"
+                create="false"
+                edit="false"
+                delete="false"
+            >
+                <field name="order_id" string="Order" />
+                <field name="partner_id" string="Vendor" optional="show" />
+                <field name="receipt_invoice_order_date" optional="show" />
+                <field name="product_id" optional="show" />
+                <field name="name" optional="hide" />
+                <field name="product_qty" string="Ordered" optional="show" />
+                <field name="qty_received" string="Received" optional="show" />
+                <field name="qty_invoiced" string="Invoiced" optional="show" />
+                <field name="receipt_invoice_state" optional="show" />
+                <field
+                    name="company_id"
+                    groups="base.group_multi_company"
+                    optional="show"
+                />
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_order_line_search_receipt_invoice" model="ir.ui.view">
+        <field name="name">purchase.order.line.search.receipt.invoice</field>
+        <field name="model">purchase.order.line</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <search>
+
+                <filter
+                    name="invoiced_not_received"
+                    string="Invoiced but Not Received"
+                    domain="[('receipt_invoice_state', '=', 'invoiced_not_received')]"
+                />
+                <filter
+                    name="received_not_invoiced"
+                    string="Received but Not Invoiced"
+                    domain="[('receipt_invoice_state', '=', 'received_not_invoiced')]"
+                />
+
+                <separator />
+
+                <filter
+                    name="last_month"
+                    string="Last Month"
+                    domain="[
+                        ('order_id.date_order', '&gt;=', (context_today() - relativedelta(months=1)).strftime('%Y-%m-%d')),
+                        ('order_id.date_order', '&lt;', (context_today() + relativedelta(days=1)).strftime('%Y-%m-%d'))
+                    ]"
+                />
+
+                <filter
+                    name="last_3_months"
+                    string="Last 3 Months"
+                    domain="[('order_id.date_order', '&gt;=', (context_today() - relativedelta(months=3)).strftime('%Y-%m-%d'))]"
+                />
+
+                <filter
+                    name="last_6_months"
+                    string="Last 6 Months"
+                    domain="[('order_id.date_order', '&gt;=', (context_today() - relativedelta(months=6)).strftime('%Y-%m-%d'))]"
+                />
+
+                <filter
+                    name="last_year"
+                    string="Last Year"
+                    domain="[('order_id.date_order', '&gt;=', (context_today() - relativedelta(years=1)).strftime('%Y-%m-%d'))]"
+                />
+
+                <group expand="0" string="Group By">
+                    <filter
+                        name="group_receipt_invoice_state"
+                        string="Receipt / Invoicing Status"
+                        context="{'group_by': 'receipt_invoice_state'}"
+                    />
+
+                    <filter
+                        name="group_order"
+                        string="Order"
+                        context="{'group_by': 'order_id'}"
+                    />
+                </group>
+
+            </search>
+        </field>
+    </record>
+
+    <record
+        id="action_purchase_order_line_receipt_invoice_diff"
+        model="ir.actions.act_window"
+    >
+        <field name="name">Receipt / Invoicing Discrepancies</field>
+        <field name="res_model">purchase.order.line</field>
+        <field name="view_mode">tree</field>
+        <field name="view_id" ref="view_order_line_tree_receipt_invoice" />
+        <field name="search_view_id" ref="view_order_line_search_receipt_invoice" />
+        <field name="domain">[
+            ('state', 'in', ['purchase', 'done']),
+            ('receipt_invoice_state', 'in', ['invoiced_not_received', 'received_not_invoiced'])
+        ]</field>
+        <field name="context">{
+            'search_default_group_receipt_invoice_state': 1,
+            'search_default_group_order': 2
+        }</field>
+    </record>
+
+    <menuitem
+        id="menu_purchase_order_line_receipt_invoice"
+        parent="purchase.purchase_report"
+        sequence="46"
+        action="action_purchase_order_line_receipt_invoice_diff"
+        name="Receipt / Invoicing Discrepancies"
+    />
+
+</odoo>
