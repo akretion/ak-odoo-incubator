@@ -25,13 +25,12 @@ class PurchaseOrderLine(models.Model):
     @api.depends(
         "qty_received",
         "qty_invoiced",
-        "product_id.type",
-        "product_uom.rounding",
         "order_id.force_invoiced",
+        "order_id.state",
     )
     def _compute_receipt_invoice_state(self):
         for line in self:
-            if not line.product_uom or line.product_id.type == "service":
+            if line.order_id.state not in ("purchase", "done"):
                 line.receipt_invoice_state = False
                 continue
             comparison = float_compare(
