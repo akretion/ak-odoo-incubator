@@ -1,0 +1,133 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+#     * sale_line_delivery_invoice_state
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 14.0\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: sale_line_delivery_invoice_state
+#: model_terms:ir.ui.view,arch_db:sale_line_delivery_invoice_state.view_order_line_tree_delivery_invoice
+msgid "Customer"
+msgstr "Client"
+
+#. module: sale_line_delivery_invoice_state
+#: model_terms:ir.ui.view,arch_db:sale_line_delivery_invoice_state.view_order_line_tree_delivery_invoice
+msgid "Delivered"
+msgstr "Livré"
+
+#. module: sale_line_delivery_invoice_state
+#: model:ir.model.fields.selection,name:sale_line_delivery_invoice_state.selection__sale_order_line__delivery_invoice_state__delivered_not_invoiced
+msgid "Delivered but Not Invoiced"
+msgstr "Livré non facturé"
+
+#. module: sale_line_delivery_invoice_state
+#: model:ir.actions.act_window,name:sale_line_delivery_invoice_state.action_sale_order_line_delivery_invoice_diff
+#: model:ir.ui.menu,name:sale_line_delivery_invoice_state.menu_sale_order_line_delivery_invoice
+#: model_terms:ir.ui.view,arch_db:sale_line_delivery_invoice_state.view_order_line_tree_delivery_invoice
+msgid "Delivery / Invoicing Discrepancies"
+msgstr "Écarts livraison / facturation"
+
+#. module: sale_line_delivery_invoice_state
+#: model:ir.model.fields,field_description:sale_line_delivery_invoice_state.field_sale_order_line__delivery_invoice_state
+#: model_terms:ir.ui.view,arch_db:sale_line_delivery_invoice_state.view_order_line_search_delivery_invoice
+msgid "Delivery / Invoicing Status"
+msgstr "État livraison / facturation"
+
+#. module: sale_line_delivery_invoice_state
+#: model_terms:ir.ui.view,arch_db:sale_line_delivery_invoice_state.view_order_line_tree_delivery_invoice
+msgid "Force Delivery"
+msgstr "Forcer la réception"
+
+#. module: sale_line_delivery_invoice_state
+#: model_terms:ir.ui.view,arch_db:sale_line_delivery_invoice_state.view_order_line_tree_delivery_invoice
+msgid "Force Invoicing"
+msgstr "Forcer la facturation"
+
+#. module: sale_line_delivery_invoice_state
+#: model_terms:ir.ui.view,arch_db:sale_line_delivery_invoice_state.view_order_line_tree_delivery_invoice
+msgid "Force the delivery status of the selected orders?"
+msgstr "Forcer l’état de livraison des commandes sélectionnées ?"
+
+#. module: sale_line_delivery_invoice_state
+#: model_terms:ir.ui.view,arch_db:sale_line_delivery_invoice_state.view_order_line_tree_delivery_invoice
+msgid "Force the invoicing status of the selected orders?"
+msgstr "Forcer l’état de facturation des commandes sélectionnées ?"
+
+#. module: sale_line_delivery_invoice_state
+#: model_terms:ir.ui.view,arch_db:sale_line_delivery_invoice_state.view_order_line_search_delivery_invoice
+msgid "Group By"
+msgstr "Grouper par"
+
+#. module: sale_line_delivery_invoice_state
+#: model_terms:ir.ui.view,arch_db:sale_line_delivery_invoice_state.view_order_line_tree_delivery_invoice
+msgid "Invoiced"
+msgstr "Facturé"
+
+#. module: sale_line_delivery_invoice_state
+#: model:ir.model.fields.selection,name:sale_line_delivery_invoice_state.selection__sale_order_line__delivery_invoice_state__balanced
+msgid "Invoiced & Delivered"
+msgstr "Facturé & livré"
+
+#. module: sale_line_delivery_invoice_state
+#: model:ir.model.fields.selection,name:sale_line_delivery_invoice_state.selection__sale_order_line__delivery_invoice_state__invoiced_not_delivered
+msgid "Invoiced but Not Delivered"
+msgstr "Facturé non livré"
+
+#. module: sale_line_delivery_invoice_state
+#: model_terms:ir.ui.view,arch_db:sale_line_delivery_invoice_state.view_order_line_search_delivery_invoice
+msgid "Last 3 Months"
+msgstr "3 derniers mois"
+
+#. module: sale_line_delivery_invoice_state
+#: model_terms:ir.ui.view,arch_db:sale_line_delivery_invoice_state.view_order_line_search_delivery_invoice
+msgid "Last 6 Months"
+msgstr "6 derniers mois"
+
+#. module: sale_line_delivery_invoice_state
+#: model_terms:ir.ui.view,arch_db:sale_line_delivery_invoice_state.view_order_line_search_delivery_invoice
+msgid "Last Month"
+msgstr "Dernier mois"
+
+#. module: sale_line_delivery_invoice_state
+#: model_terms:ir.ui.view,arch_db:sale_line_delivery_invoice_state.view_order_line_search_delivery_invoice
+msgid "Last Year"
+msgstr "1 an"
+
+#. module: sale_line_delivery_invoice_state
+#: model_terms:ir.ui.view,arch_db:sale_line_delivery_invoice_state.view_order_line_search_delivery_invoice
+#: model_terms:ir.ui.view,arch_db:sale_line_delivery_invoice_state.view_order_line_tree_delivery_invoice
+msgid "Order"
+msgstr "Commande"
+
+#. module: sale_line_delivery_invoice_state
+#: model:ir.model.fields,field_description:sale_line_delivery_invoice_state.field_sale_order_line__delivery_invoice_order_date
+msgid "Order Date"
+msgstr "Date de commande"
+
+#. module: sale_line_delivery_invoice_state
+#: model_terms:ir.ui.view,arch_db:sale_line_delivery_invoice_state.view_order_line_tree_delivery_invoice
+msgid "Ordered"
+msgstr "Commandé"
+
+#. module: sale_line_delivery_invoice_state
+#: model_terms:ir.ui.view,arch_db:sale_line_delivery_invoice_state.view_order_line_search_delivery_invoice
+msgid "Orders with Discrepancies"
+msgstr "Commandes non terminées"
+
+#. module: sale_line_delivery_invoice_state
+#: code:addons/sale_line_delivery_invoice_state/models/sale_order_line.py:0
+#, python-format
+msgid "Select only confirmed sales orders."
+msgstr "Sélectionnez uniquement des commandes confirmées."
+
+#. module: sale_line_delivery_invoice_state
+#: code:addons/sale_line_delivery_invoice_state/models/sale_order_line.py:0
+#, python-format
+msgid "Select only lines with the discrepancy corresponding to this action."
+msgstr "Sélectionnez uniquement des lignes avec l’écart correspondant à cette action."
