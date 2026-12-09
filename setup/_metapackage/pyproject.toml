@@ -1,0 +1,11 @@
+[project]
+name = "odoo-addons-akretion-ak-odoo-incubator"
+version = "20.0.20261209.0"
+dependencies = [
+    "odoo-addon-order_confirm_block==20.0.*",
+]
+classifiers=[
+    "Programming Language :: Python",
+    "Framework :: Odoo",
+    "Framework :: Odoo :: 20.0",
+]
