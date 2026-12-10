@@ -38,7 +38,7 @@ class PurchaseOrderLine(models.Model):
                 line.qty_received,
                 precision_rounding=line.product_uom.rounding,
             )
-            if comparison > 0:
+            if comparison > 0 and not line.order_id.force_invoiced:
                 line.receipt_invoice_state = "invoiced_not_received"
             elif comparison < 0 and not line.order_id.force_invoiced:
                 line.receipt_invoice_state = "received_not_invoiced"
