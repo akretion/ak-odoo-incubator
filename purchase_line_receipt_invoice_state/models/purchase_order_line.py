@@ -30,7 +30,7 @@ class PurchaseOrderLine(models.Model):
     )
     def _compute_receipt_invoice_state(self):
         for line in self:
-            if line.order_id.state not in ("purchase", "done"):
+            if not line.product_id or line.order_id.state not in ("purchase", "done"):
                 line.receipt_invoice_state = False
                 continue
             comparison = float_compare(
