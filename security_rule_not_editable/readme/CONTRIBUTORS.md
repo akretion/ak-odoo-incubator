@@ -1,0 +1,2 @@
+- [Akretion](https://www.akretion.com):
+  - Sébastien BEAU \<sebastien.beau@akretion.com\>
