@@ -4,8 +4,8 @@
 
 {
     "name": "Security Rule not editable",
-    "summary": "Forbid editing rule form UI force using code",
-    "version": "14.0.1.0.0",
+    "summary": "Forbid editing record rules in the user interface",
+    "version": "18.0.1.0.0",
     "category": "Base",
     "website": "https://github.com/akretion/ak-odoo-incubator",
     "author": " Akretion",

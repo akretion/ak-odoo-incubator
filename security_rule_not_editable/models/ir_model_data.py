@@ -10,8 +10,9 @@ class IrModelData(models.Model):
 
     def _lookup_xmlids(self, xml_ids, model):
         res = super()._lookup_xmlids(xml_ids, model)
-        if model._name == "ir.rule":
-            # Make xml updatable
-            return [item[0:5] + (False,) + item[6:] for item in res]
-        else:
+        if model._name != "ir.rule":
             return res
+        # Rows are (xmlid id, module, name, model, res_id, noupdate, record id).
+        # Report the rules as updatable, whatever their stored flag says, so
+        # that a module upgrade applies the values defined in the code.
+        return [item[0:5] + (False,) + item[6:] for item in res]

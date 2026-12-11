@@ -8,12 +8,16 @@ from odoo.tools.convert import xml_import
 ori_tag_record = xml_import._tag_record
 
 
-def _tag_record(self, rec):
+def _tag_record(self, rec, extra_vals=None):
+    if rec.get("model") != "ir.rule":
+        return ori_tag_record(self, rec, extra_vals=extra_vals)
+    # Force the rule to be loaded even when it is declared inside a
+    # <data noupdate="1"/> section, and store an updatable xmlid for it.
     noupdate = self._noupdate
-    if rec.get("model") == "ir.rule":
-        self._noupdate = [False]
-    ori_tag_record(self, rec)
-    if rec.get("model") == "ir.rule":
+    self._noupdate = [False]
+    try:
+        return ori_tag_record(self, rec, extra_vals=extra_vals)
+    finally:
         self._noupdate = noupdate
 
 

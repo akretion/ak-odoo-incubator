@@ -11,7 +11,12 @@ class IrRule(models.Model):
 
     def _ensure_install_mode(self):
         if not self.env.context.get("install_mode"):
-            raise UserError(_("Rule are not editable, put your rule in your code"))
+            raise UserError(
+                _(
+                    "Record rules cannot be edited from the user interface, "
+                    "define them in your module."
+                )
+            )
 
     @api.model_create_multi
     def create(self, vals_list):
