@@ -405,6 +405,9 @@ your own modules:</p>
 <p>Any attempt to create or modify a rule from the user interface raises an
 error. The values defined in the code are applied when the module is
 installed or upgraded.</p>
+<p>The code is still allowed to change a rule: a <tt class="docutils literal">migrations/</tt> script,
+which runs while the module is upgraded, can update it, which is how a
+data migration adjusts an existing rule.</p>
 </div>
 <div class="section" id="bug-tracker">
 <h1><a class="toc-backref" href="#toc-entry-2">Bug Tracker</a></h1>

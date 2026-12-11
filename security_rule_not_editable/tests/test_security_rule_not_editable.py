@@ -1,11 +1,17 @@
 # Copyright 2021 Akretion (https://www.akretion.com).
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 
+import os
+import tempfile
+
 from lxml import etree
 
 from odoo.exceptions import UserError
+from odoo.modules import migration
 from odoo.tests import TransactionCase
 from odoo.tools.convert import xml_import
+
+from ..tools.migration import is_migration_running
 
 MODULE = "security_rule_not_editable"
 
@@ -21,6 +27,15 @@ RULE_XML = """<?xml version="1.0" encoding="utf-8"?>
         </record>
     </data>
 </odoo>
+"""
+
+# The smallest migration script accepted by odoo.modules.migration.
+MIGRATION_SCRIPT = """from odoo import SUPERUSER_ID, api
+
+
+def migrate(cr, version):
+    env = api.Environment(cr, SUPERUSER_ID, {{}})
+    env["ir.rule"].browse({rule_id}).domain_force = "[('id', '>', 3)]"
 """
 
 
@@ -40,7 +55,7 @@ class TestSecurityRuleNotEditable(TransactionCase):
                     "domain_force": "[('id', '>', 0)]",
                 }
             )
-            # drop the install mode so that the tests face a regular user
+            # drop the install mode so that the tests face a regular call
             .with_env(cls.env)
         )
 
@@ -52,7 +67,7 @@ class TestSecurityRuleNotEditable(TransactionCase):
         return self.env["ir.rule"].browse(parser.idref[xml_id])
 
     def test_create_forbidden(self):
-        """A rule can not be created outside of the install mode."""
+        """Even the system user can not create a rule outside of the code."""
         with self.assertRaises(UserError):
             self.env["ir.rule"].create(
                 {
@@ -63,7 +78,7 @@ class TestSecurityRuleNotEditable(TransactionCase):
             )
 
     def test_write_forbidden(self):
-        """A rule can not be modified outside of the install mode."""
+        """Even the system user can not modify a rule outside of the code."""
         with self.assertRaises(UserError):
             self.rule.write({"domain_force": "[('id', '>', 1)]"})
         self.assertEqual(self.rule.domain_force, "[('id', '>', 0)]")
@@ -73,6 +88,21 @@ class TestSecurityRuleNotEditable(TransactionCase):
             {"domain_force": "[('id', '>', 1)]"}
         )
         self.assertEqual(self.rule.domain_force, "[('id', '>', 1)]")
+
+    def test_write_allowed_while_a_migration_script_runs(self):
+        """Odoo runs the migrations through odoo.modules.migration.exec_script."""
+        self.assertFalse(is_migration_running())
+        with tempfile.NamedTemporaryFile("w", suffix=".py", delete=False) as script:
+            script.write(MIGRATION_SCRIPT.format(rule_id=self.rule.id))
+        try:
+            migration.exec_script(
+                self.env.cr, "18.0.1.0.0", script.name, MODULE, "post", "18.0.2.0.0"
+            )
+        finally:
+            os.unlink(script.name)
+        self.assertFalse(is_migration_running())
+        self.rule.invalidate_recordset(["domain_force"])
+        self.assertEqual(self.rule.domain_force, "[('id', '>', 3)]")
 
     def test_write_same_active_value_allowed(self):
         """Sharing a record writes `active` on the rules, without changing it."""

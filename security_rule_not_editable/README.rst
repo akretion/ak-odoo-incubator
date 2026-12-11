@@ -55,6 +55,10 @@ Any attempt to create or modify a rule from the user interface raises an
 error. The values defined in the code are applied when the module is
 installed or upgraded.
 
+The code is still allowed to change a rule: a ``migrations/`` script,
+which runs while the module is upgraded, can update it, which is how a
+data migration adjusts an existing rule.
+
 Bug Tracker
 ===========
 
