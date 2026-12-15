@@ -3,14 +3,16 @@
 
 import os
 import tempfile
+from unittest.mock import patch
 
 from lxml import etree
 
 from odoo.exceptions import UserError
 from odoo.modules import migration
-from odoo.tests import TransactionCase
+from odoo.tests import TransactionCase, tagged
 from odoo.tools.convert import xml_import
 
+from ..models import ir_rule as ir_rule_model
 from ..tools.migration import is_migration_running
 
 MODULE = "security_rule_not_editable"
@@ -39,6 +41,7 @@ def migrate(cr, version):
 """
 
 
+@tagged("post_install", "-at_install")
 class TestSecurityRuleNotEditable(TransactionCase):
     @classmethod
     def setUpClass(cls):
@@ -68,6 +71,7 @@ class TestSecurityRuleNotEditable(TransactionCase):
 
     def test_create_forbidden(self):
         """Even the system user can not create a rule outside of the code."""
+        self.assertTrue(self.registry.ready)
         with self.assertRaises(UserError):
             self.env["ir.rule"].create(
                 {
@@ -79,6 +83,7 @@ class TestSecurityRuleNotEditable(TransactionCase):
 
     def test_write_forbidden(self):
         """Even the system user can not modify a rule outside of the code."""
+        self.assertTrue(self.registry.ready)
         with self.assertRaises(UserError):
             self.rule.write({"domain_force": "[('id', '>', 1)]"})
         self.assertEqual(self.rule.domain_force, "[('id', '>', 0)]")
@@ -103,6 +108,31 @@ class TestSecurityRuleNotEditable(TransactionCase):
         self.assertFalse(is_migration_running())
         self.rule.invalidate_recordset(["domain_force"])
         self.assertEqual(self.rule.domain_force, "[('id', '>', 3)]")
+
+    def test_write_allowed_while_the_registry_is_loading(self):
+        """Installation and uninstallation hooks run before the registry is ready."""
+        ready = self.registry.ready
+        self.registry.ready = False
+        try:
+            self.rule.write({"domain_force": "[('id', '>', 1)]"})
+        finally:
+            self.registry.ready = ready
+        self.assertEqual(self.rule.domain_force, "[('id', '>', 1)]")
+
+    def test_data_driven_rule_allows_active_only(self):
+        """A rule declared as data driven can only have `active` written."""
+        rule = self._import_rule("rule_data_driven", "[('id', '>', 0)]", mode="init")
+        allowed = {f"{MODULE}.rule_data_driven": {"active"}}
+        with patch.dict(ir_rule_model.DATA_DRIVEN_RULES, allowed):
+            rule.write({"active": False})
+            self.assertFalse(rule.active)
+            with self.assertRaises(UserError):
+                rule.write({"domain_force": "[('id', '>', 1)]"})
+            with self.assertRaises(UserError):
+                rule.write({"active": True, "domain_force": "[('id', '>', 1)]"})
+        # the exception is bound to the declared xmlid
+        with self.assertRaises(UserError):
+            rule.write({"active": True})
 
     def test_write_same_active_value_allowed(self):
         """Sharing a record writes `active` on the rules, without changing it."""

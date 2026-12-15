@@ -19,4 +19,13 @@ installed or upgraded.
 
 The code is still allowed to change a rule: a `migrations/` script, which runs
 while the module is upgraded, can update it, which is how a data migration
-adjusts an existing rule.
+adjusts an existing rule. The XML loader and the installation and
+uninstallation hooks are allowed as well.
+
+A few native features switch a rule on and off at runtime, outside of any
+module loading: project sharing activates
+`project.project_task_rule_portal_project_sharing` and
+`hr_timesheet.timesheet_line_rule_portal_user` when a project gets its first
+collaborator. Those rules are listed in `DATA_DRIVEN_RULES` in
+`models/ir_rule.py`, together with the only field the feature is allowed to
+write (`active`).

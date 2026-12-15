@@ -407,7 +407,15 @@ error. The values defined in the code are applied when the module is
 installed or upgraded.</p>
 <p>The code is still allowed to change a rule: a <tt class="docutils literal">migrations/</tt> script,
 which runs while the module is upgraded, can update it, which is how a
-data migration adjusts an existing rule.</p>
+data migration adjusts an existing rule. The XML loader and the
+installation and uninstallation hooks are allowed as well.</p>
+<p>A few native features switch a rule on and off at runtime, outside of
+any module loading: project sharing activates
+<tt class="docutils literal">project.project_task_rule_portal_project_sharing</tt> and
+<tt class="docutils literal">hr_timesheet.timesheet_line_rule_portal_user</tt> when a project gets its
+first collaborator. Those rules are listed in <tt class="docutils literal">DATA_DRIVEN_RULES</tt> in
+<tt class="docutils literal">models/ir_rule.py</tt>, together with the only field the feature is
+allowed to write (<tt class="docutils literal">active</tt>).</p>
 </div>
 <div class="section" id="bug-tracker">
 <h1><a class="toc-backref" href="#toc-entry-2">Bug Tracker</a></h1>

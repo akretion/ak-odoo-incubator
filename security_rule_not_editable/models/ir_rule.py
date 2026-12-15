@@ -7,18 +7,56 @@ from odoo.exceptions import UserError
 
 from ..tools.migration import is_migration_running
 
+# Rules that Odoo toggles at runtime and the fields it may write on them.
+# They are declared in the XML of the module owning them and switched on by a
+# native feature: project sharing activates them when the first collaborator
+# is added to a project and deactivates them when the last one is removed
+# (project/models/project_collaborator.py and
+# hr_timesheet/models/project_collaborator.py).
+DATA_DRIVEN_RULES = {
+    "project.project_task_rule_portal_project_sharing": {"active"},
+    "hr_timesheet.timesheet_line_rule_portal_user": {"active"},
+}
+
 
 class IrRule(models.Model):
     _inherit = "ir.rule"
 
-    def _ensure_editable(self):
-        """A rule is only maintained by the code of the modules.
+    def _written_by_code(self):
+        """Return True when the write can only come from code.
 
-        The XML data is loaded with the ``install_mode`` context key, while a
-        script of a ``migrations/`` folder builds its own environment, without
-        any key: only the runner it goes through can tell it apart.
+        Three moments qualify: Odoo imports the XML data (``install_mode``),
+        runs a script of a ``migrations/`` folder, or is still loading the
+        registry, which is where the installation and uninstallation hooks
+        execute. A user interface request always runs against a ready registry.
         """
-        if self.env.context.get("install_mode") or is_migration_running():
+        return (
+            self.env.context.get("install_mode")
+            or is_migration_running()
+            or not self.env.registry.ready
+        )
+
+    def _written_by_data_driven_feature(self, vals):
+        """Return True when a native feature may write these values.
+
+        Only the rules listed in ``DATA_DRIVEN_RULES`` are concerned, and only
+        on the fields declared there.
+        """
+        if not vals:
+            return False
+        for xml_ids in self._get_external_ids().values():
+            allowed = set()
+            for xml_id in xml_ids:
+                allowed |= DATA_DRIVEN_RULES.get(xml_id, set())
+            if not vals.keys() <= allowed:
+                return False
+        return True
+
+    def _ensure_editable(self, vals=None):
+        """A rule is only maintained by the code of the modules."""
+        if self._written_by_code():
+            return
+        if vals is not None and self._written_by_data_driven_feature(vals):
             return
         raise UserError(
             _(
@@ -42,5 +80,5 @@ class IrRule(models.Model):
     def write(self, vals):
         if self._is_useless_write_on_active(vals):
             return True
-        self._ensure_editable()
+        self._ensure_editable(vals)
         return super().write(vals)
