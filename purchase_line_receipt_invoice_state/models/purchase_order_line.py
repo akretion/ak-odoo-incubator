@@ -1,6 +1,7 @@
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 
-from odoo import api, fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError
 from odoo.tools.float_utils import float_compare
 
 
@@ -44,3 +45,34 @@ class PurchaseOrderLine(models.Model):
                 line.receipt_invoice_state = "received_not_invoiced"
             else:
                 line.receipt_invoice_state = "balanced"
+
+    def action_force_invoice_from_discrepancy(self):
+        orders = self._orders_for_discrepancy("received_not_invoiced")
+        orders.write({"force_invoiced": True})
+        return True
+
+    def action_cancel_receipt_from_discrepancy(self):
+        orders = self._orders_for_discrepancy("invoiced_not_received")
+        for order in orders:
+            for picking in order.picking_ids.filtered(
+                lambda p: p.state not in ("cancel", "done")
+            ):
+                if picking.move_lines.filtered(lambda move: move.state == "done"):
+                    picking.move_lines.filtered(
+                        lambda move: move.state != "done"
+                    )._action_cancel()
+                else:
+                    picking.action_cancel()
+        return True
+
+    def _orders_for_discrepancy(self, expected_state):
+        if any(line.receipt_invoice_state != expected_state for line in self):
+            raise UserError(
+                _(
+                    "Select only lines with the discrepancy corresponding to this action."
+                )
+            )
+        orders = self.order_id
+        if any(order.state not in ("purchase", "done") for order in orders):
+            raise UserError(_("Select only confirmed purchase orders."))
+        return orders
