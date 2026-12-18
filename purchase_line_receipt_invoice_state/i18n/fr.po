@@ -66,6 +66,38 @@ msgid "Invoiced"
 msgstr "Facturé"
 
 #. module: purchase_line_receipt_invoice_state
+#: model_terms:ir.ui.view,arch_db:purchase_line_receipt_invoice_state.view_order_line_tree_receipt_invoice
+msgid "Force Invoicing"
+msgstr "Forcer la facturation"
+
+#. module: purchase_line_receipt_invoice_state
+#: model_terms:ir.ui.view,arch_db:purchase_line_receipt_invoice_state.view_order_line_tree_receipt_invoice
+msgid "Cancel Receipt"
+msgstr "Annuler la réception"
+
+#. module: purchase_line_receipt_invoice_state
+#: model_terms:ir.ui.view,arch_db:purchase_line_receipt_invoice_state.view_order_line_tree_receipt_invoice
+msgid "Force the invoicing status of the selected purchase orders?"
+msgstr "Forcer l’état de facturation des commandes fournisseur sélectionnées ?"
+
+#. module: purchase_line_receipt_invoice_state
+#: model_terms:ir.ui.view,arch_db:purchase_line_receipt_invoice_state.view_order_line_tree_receipt_invoice
+msgid "Cancel the receipt of the selected purchase orders?"
+msgstr "Annuler la réception des commandes fournisseur sélectionnées ?"
+
+#. module: purchase_line_receipt_invoice_state
+#: code:addons/purchase_line_receipt_invoice_state/models/purchase_order_line.py:0
+#, python-format
+msgid "Select only confirmed purchase orders."
+msgstr "Sélectionnez uniquement des commandes fournisseur confirmées."
+
+#. module: purchase_line_receipt_invoice_state
+#: code:addons/purchase_line_receipt_invoice_state/models/purchase_order_line.py:0
+#, python-format
+msgid "Select only lines with the discrepancy corresponding to this action."
+msgstr "Sélectionnez uniquement des lignes avec l’écart correspondant à cette action."
+
+#. module: purchase_line_receipt_invoice_state
 #: model_terms:ir.ui.view,arch_db:purchase_line_receipt_invoice_state.view_order_line_search_receipt_invoice
 msgid "Group By"
 msgstr "Regrouper par"
