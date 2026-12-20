@@ -4,8 +4,8 @@
 
 {
     "name": "Desktop Certificats",
-    "summary": "Generate and manage TSL certificates of users",
-    "version": "12.0.1.0.0",
+    "summary": "Generate and manage TLS certificates of users",
+    "version": "20.0.1.0.0",
     "category": "tools",
     "website": "https://github.com/akretion/ak-odoo-incubator",
     "author": "Akretion, Odoo Community Association (OCA)",
@@ -14,14 +14,12 @@
     "application": False,
     "installable": True,
     "depends": [
-        "stock",
         "mail",
     ],
     "data": [
         "data/data.xml",
         "security/res_groups.xml",
-        "security/ir.model.access.csv",
-        "security/rule.xml",
+        "security/ir.access.csv",
         "views/desktop.xml",
         "views/desktop_certificate.xml",
     ],

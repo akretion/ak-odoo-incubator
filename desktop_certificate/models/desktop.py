@@ -6,7 +6,7 @@ from datetime import datetime
 
 import requests
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError
 
 
@@ -22,7 +22,7 @@ class Desktop(models.Model):
     company_id = fields.Many2one(
         comodel_name="res.company",
         string="Société",
-        default=lambda self: self.env.user.company_id,
+        default=lambda self: self.env.company,
     )
     certificate_partner_id = fields.Many2one(
         comodel_name="res.partner",
@@ -35,7 +35,7 @@ class Desktop(models.Model):
     )
     certificate_phone = fields.Char(
         string="Mot de passe du certificat envoyé à",
-        related="certificate_partner_id.mobile",
+        related="certificate_partner_id.phone",
     )
 
     certificate_ids = fields.One2many(
@@ -66,22 +66,33 @@ class Desktop(models.Model):
         compute="_compute_valid_certificate_count", string="Certificats Valides"
     )
 
+    @api.depends(
+        "certificate_ids",
+        "certificate_ids.expiration_date",
+        "certificate_ids.revoked",
+        "certificate_ids.active",
+    )
     def _compute_certificate_min_exp_date(self):
         for rec in self:
-            rec.certificate_min_exp_date = None
-            certifs = rec.certificate_ids
-            if certifs:
-                current_datetime = datetime.now()
-                valid_datetime_list = [
-                    certif.expiration_date
-                    for certif in certifs
-                    if certif.expiration_date >= current_datetime
-                    and not certif.revoked
-                    and certif.active
-                ]
-                if valid_datetime_list:
-                    rec.certificate_min_exp_date = max(valid_datetime_list).date()
+            rec.certificate_min_exp_date = False
+            current_datetime = fields.Datetime.now()
+            valid_datetime_list = [
+                certif.expiration_date
+                for certif in rec.certificate_ids
+                if certif.expiration_date
+                and certif.expiration_date >= current_datetime
+                and not certif.revoked
+                and certif.active
+            ]
+            if valid_datetime_list:
+                rec.certificate_min_exp_date = max(valid_datetime_list).date()
 
+    @api.depends(
+        "certificate_ids",
+        "certificate_ids.expiration_date",
+        "certificate_ids.revoked",
+        "certificate_ids.active",
+    )
     def _compute_valid_certificate_state(self):
         for rec in self:
             certif_states = rec.certificate_ids.mapped("state")
@@ -100,40 +111,58 @@ class Desktop(models.Model):
                 rec.certificate_state = "none"
 
     def cron_send_email_certificate_expiration(self):
-        certifs = self.env["maintenance.certificate"].search([])
-        certifs._compute_valid_certificate_state()
-        short_certifs = certifs.filtered(lambda x: x.state == "short")
-        if short_certifs:
-            email_template = self.env.ref("infra.mail_certificate_expiration")
-            self.with_context(
-                certifs_ids=short_certifs.equipment_id
-            ).message_post_with_template(email_template.id)
+        email_template = self.env.ref("desktop_certificate.mail_certificate_expiration")
+        for desktop in self.search([("id", ">", 0)]):
+            short_certificates = desktop.certificate_ids.filtered(
+                lambda certif: certif.state == "short"
+            )
+            if not short_certificates:
+                continue
+            desktop.with_context(
+                certifs_ids=short_certificates
+            ).message_post_with_source(email_template)
 
-    @api.depends("certificate_ids")
+    @api.depends(
+        "certificate_ids",
+        "certificate_ids.expiration_date",
+        "certificate_ids.revoked",
+        "certificate_ids.active",
+    )
     def _compute_valid_certificate_count(self):
         for record in self:
-            record.valid_certificate_count = len(
-                record.certificate_ids.filtered(
-                    lambda c: not c.revoked and c.expiration_date > datetime.now()
-                )
-            )
+            now = fields.Datetime.now()
+            valid_certificates = [
+                certif
+                for certif in record.certificate_ids
+                if certif.expiration_date
+                and not certif.revoked
+                and certif.expiration_date > now
+            ]
+            record.valid_certificate_count = len(valid_certificates)
 
     def _get_mpki_api(self):
         ir_config_model = self.env["ir.config_parameter"].sudo()
         mpki_api = {}
-        mpki_api["url"] = ir_config_model.get_param("mpki_api_url")
-        mpki_api["user"] = ir_config_model.get_param("mpki_api_user")
-        mpki_api["password"] = ir_config_model.get_param("mpki_api_password")
+        mpki_api["url"] = ir_config_model.get_str("mpki_api_url")
+        mpki_api["user"] = ir_config_model.get_str("mpki_api_user")
+        mpki_api["password"] = ir_config_model.get_str("mpki_api_password")
         return mpki_api
+
+    def _raise_api_error(self, response):
+        try:
+            content = response.json()
+        except ValueError:
+            raise UserError(response.text) from None
+        raise UserError(json.dumps(content, indent=4))
 
     def generate_certificate(self):
         mpki_api = self._get_mpki_api()
         for record in self:
             partner = record.certificate_partner_id
             if not partner.email:
-                raise UserError(_("L'email du destinataire est vide"))
-            if not partner.mobile:
-                raise UserError(_("Le mobile du destinataire est vide"))
+                raise UserError(self.env._("L'email du destinataire est vide"))
+            if not partner.phone:
+                raise UserError(self.env._("Le téléphone du destinataire est vide"))
             address = record.address_id
             params = {
                 "certificate": {
@@ -141,12 +170,12 @@ class Desktop(models.Model):
                 },
                 "partner": {
                     "name": partner.display_name,
-                    "phone": partner.mobile,
+                    "phone": partner.phone,
                     "email": partner.email,
                 },
                 "location": {
                     "name": address.name,
-                    "company": self.company_id.name,
+                    "company": record.company_id.name,
                     "city": address.city,
                     "zipcode": address.zip,
                     "country": address.country_id.code,
@@ -156,6 +185,7 @@ class Desktop(models.Model):
                 mpki_api["url"],
                 auth=(mpki_api["user"], mpki_api["password"]),
                 json=params,
+                timeout=30,
             )
             if res.status_code == requests.codes.ok:
                 res_dict = res.json()
@@ -163,6 +193,7 @@ class Desktop(models.Model):
                     {
                         "revoked": not res_dict["valid"],
                         "name": res_dict["name"],
+                        "serial": res_dict.get("serial"),
                         "expiration_date": datetime.fromisoformat(
                             res_dict["valid_until"]
                         ),
@@ -172,14 +203,4 @@ class Desktop(models.Model):
                     }
                 )
             else:
-                try:
-                    raise UserError(json.dumps(res.json(), indent=4))
-                except ValueError:
-                    raise UserError(res.text)
-        return None
-
-    def unlink(self):
-        desktops = self.mapped("desktop_id")
-        super().unlink()
-        desktops.unlink()
-        return True
+                self._raise_api_error(res)

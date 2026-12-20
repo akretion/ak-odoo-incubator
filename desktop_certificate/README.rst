@@ -13,18 +13,19 @@ Desktop Certificats
 .. |badge1| image:: https://img.shields.io/badge/maturity-Beta-yellow.png
     :target: https://odoo-community.org/page/development-status
     :alt: Beta
-.. |badge2| image:: https://img.shields.io/badge/licence-AGPL--3-blue.png
+.. |badge2| image:: https://img.shields.io/badge/license-AGPL--3-blue.png
     :target: http://www.gnu.org/licenses/agpl-3.0-standalone.html
     :alt: License: AGPL-3
 .. |badge3| image:: https://img.shields.io/badge/github-akretion%2Fak--odoo--incubator-lightgray.png?logo=github
-    :target: https://github.com/akretion/ak-odoo-incubator/tree/14.0/desktop_certificate
+    :target: https://github.com/akretion/ak-odoo-incubator/tree/20.0/desktop_certificate
     :alt: akretion/ak-odoo-incubator
 
 |badge1| |badge2| |badge3|
 
-This module allows to manage certificates TLS / MPKI / SSL.
-It manages the creation and renewal of certificates and the installation of the certificates on your server.
-It allows you to manage your certificates in a simple and efficient way.
+This module allows to manage certificates TLS / MPKI / SSL. It manages
+the creation and renewal of certificates and the installation of the
+certificates on your server. It allows you to manage your certificates
+in a simple and efficient way.
 
 **Table of contents**
 
@@ -37,7 +38,7 @@ Bug Tracker
 Bugs are tracked on `GitHub Issues <https://github.com/akretion/ak-odoo-incubator/issues>`_.
 In case of trouble, please check there if your issue has already been reported.
 If you spotted it first, help us to smash it by providing a detailed and welcomed
-`feedback <https://github.com/akretion/ak-odoo-incubator/issues/new?body=module:%20desktop_certificate%0Aversion:%2014.0%0A%0A**Steps%20to%20reproduce**%0A-%20...%0A%0A**Current%20behavior**%0A%0A**Expected%20behavior**>`_.
+`feedback <https://github.com/akretion/ak-odoo-incubator/issues/new?body=module:%20desktop_certificate%0Aversion:%2020.0%0A%0A**Steps%20to%20reproduce**%0A-%20...%0A%0A**Current%20behavior**%0A%0A**Expected%20behavior**>`_.
 
 Do not contact contributors directly about support or help with technical issues.
 
@@ -45,17 +46,17 @@ Credits
 =======
 
 Authors
-~~~~~~~
+-------
 
 * Akretion
 
 Contributors
-~~~~~~~~~~~~
+------------
 
-* Kévin Roche <kevin.roche@akretion.com>
+- Kévin Roche <kevin.roche@akretion.com>
 
 Maintainers
-~~~~~~~~~~~
+-----------
 
 .. |maintainer-Kev-Roche| image:: https://github.com/Kev-Roche.png?size=40px
     :target: https://github.com/Kev-Roche
@@ -65,6 +66,6 @@ Current maintainer:
 
 |maintainer-Kev-Roche| 
 
-This module is part of the `akretion/ak-odoo-incubator <https://github.com/akretion/ak-odoo-incubator/tree/14.0/desktop_certificate>`_ project on GitHub.
+This module is part of the `akretion/ak-odoo-incubator <https://github.com/akretion/ak-odoo-incubator/tree/20.0/desktop_certificate>`_ project on GitHub.
 
 You are welcome to contribute.
