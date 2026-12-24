@@ -37,7 +37,9 @@ class ResUsers(models.Model):
     @api.model
     def _get_or_create_instance_user_from_master(self, master_user):
         if self.env.company.block_master_connection:
-            raise AccessDenied(self.env._("Connection to master instance is blocked."))
+            raise AccessDenied(
+                self.env._("Connection from master instance is blocked.")
+            )
         user = self._get_instance_user_from_master(master_user)
         if user:
             return user
@@ -45,7 +47,9 @@ class ResUsers(models.Model):
 
     def _get_instance_db_jwt_token(self):
         if self.env.company.block_master_connection:
-            raise AccessDenied(self.env._("Connection to master instance is blocked."))
+            raise AccessDenied(
+                self.env._("Connection from master instance is blocked.")
+            )
         self.instance_db_jwt_secret_key = secrets.token_urlsafe(256)
         token = jwt.encode(
             {
@@ -60,7 +64,9 @@ class ResUsers(models.Model):
 
     def _check_instance_db_token(self, token):
         if self.env.company.block_master_connection:
-            raise AccessDenied(self.env._("Connection to master instance is blocked."))
+            raise AccessDenied(
+                self.env._("Connection from master instance is blocked.")
+            )
         try:
             jwt.decode(
                 token,
