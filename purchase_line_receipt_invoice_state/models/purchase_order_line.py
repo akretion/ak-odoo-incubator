@@ -54,15 +54,14 @@ class PurchaseOrderLine(models.Model):
     def action_cancel_receipt_from_discrepancy(self):
         orders = self._orders_for_discrepancy("invoiced_not_received")
         for order in orders:
-            for picking in order.picking_ids.filtered(
-                lambda p: p.state not in ("cancel", "done")
-            ):
+            for picking in order._get_picking_to_cancel_from_discrepancy():
                 if picking.move_lines.filtered(lambda move: move.state == "done"):
                     picking.move_lines.filtered(
                         lambda move: move.state != "done"
                     )._action_cancel()
                 else:
                     picking.action_cancel()
+        orders.write({"force_invoiced": True})
         return True
 
     def _orders_for_discrepancy(self, expected_state):
