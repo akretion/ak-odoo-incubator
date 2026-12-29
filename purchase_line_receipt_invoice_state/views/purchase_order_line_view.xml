@@ -10,6 +10,20 @@
                 edit="false"
                 delete="false"
             >
+                <header>
+                    <button
+                        name="action_force_invoice_from_discrepancy"
+                        type="object"
+                        string="Force Invoicing"
+                        confirm="Force the invoicing status of the selected purchase orders?"
+                    />
+                    <button
+                        name="action_cancel_receipt_from_discrepancy"
+                        type="object"
+                        string="Cancel Receipt"
+                        confirm="Cancel the receipt of the selected purchase orders?"
+                    />
+                </header>
                 <field name="order_id" string="Order" />
                 <field name="partner_id" string="Vendor" optional="show" />
                 <field name="receipt_invoice_order_date" optional="show" />
